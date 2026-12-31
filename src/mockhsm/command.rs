@@ -54,7 +54,7 @@ use signature::hazmat::PrehashSigner;
 use signature::hazmat::RandomizedPrehashSigner;
 use signature::Signer;
 use spki::{der::Encode, SubjectPublicKeyInfoOwned, SubjectPublicKeyInfoRef};
-use std::{io::Cursor, str::FromStr};
+use std::{alloc::Global, io::Cursor, str::FromStr};
 use subtle::ConstantTimeEq;
 use x509_cert::{
     builder::{self, profile, Builder, CertificateBuilder},
@@ -755,7 +755,7 @@ fn put_hmac_key(state: &mut State, cmd_data: &[u8]) -> response::Message {
 
 /// Put an opaque object (X.509 cert or other data) into the HSM
 fn put_opaque(state: &mut State, cmd_data: &[u8]) -> response::Message {
-    let PutOpaqueCommand { params, data } = deserialize(cmd_data)
+    let PutOpaqueCommand::<Global> { params, data } = deserialize(cmd_data)
         .unwrap_or_else(|e| panic!("error parsing Code::PutOpaqueObject: {e:?}"));
 
     state.objects.put(

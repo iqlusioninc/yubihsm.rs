@@ -38,6 +38,8 @@ use crate::{
 use digest::Output;
 use sha2::Sha256;
 use std::{
+    alloc::{Allocator, Global},
+    marker::PhantomData,
     sync::{Arc, Mutex},
     time::{Duration, Instant},
 };
@@ -464,7 +466,22 @@ impl Client {
     ///
     /// <https://docs.yubico.com/hardware/yubihsm-2/hsm-2-user-guide/hsm2-cmd-reference.html#get-opaque-command>
     pub fn get_opaque(&self, object_id: object::Id) -> Result<Vec<u8>, Error> {
-        Ok(self.send_command(GetOpaqueCommand { object_id })?.0)
+        Self::get_opaque_in::<Global>(&self, object_id)
+    }
+
+    /// Get an opaque object stored in the HSM.
+    ///
+    /// <https://docs.yubico.com/hardware/yubihsm-2/hsm-2-user-guide/hsm2-cmd-reference.html#get-opaque-command>
+    pub fn get_opaque_in<A>(&self, object_id: object::Id) -> Result<Vec<u8, A>, Error>
+    where
+        A: Allocator + Default,
+    {
+        Ok(self
+            .send_command(GetOpaqueCommand {
+                object_id,
+                allocator: PhantomData::<A>,
+            })?
+            .0)
     }
 
     /// Get the audit policy setting for a particular command.
@@ -777,7 +794,7 @@ impl Client {
     /// Put an opaque object (X.509 certificate or other bytestring) into the HSM.
     ///
     /// <https://docs.yubico.com/hardware/yubihsm-2/hsm-2-user-guide/hsm2-cmd-reference.html#put-opaque-command>
-    pub fn put_opaque<B>(
+    pub fn put_opaque<B, A>(
         &self,
         object_id: object::Id,
         label: object::Label,
@@ -787,7 +804,8 @@ impl Client {
         opaque_data: B,
     ) -> Result<object::Id, Error>
     where
-        B: Into<Vec<u8>>,
+        A: Allocator + Default,
+        B: Into<Vec<u8, A>>,
     {
         Ok(self
             .send_command(PutOpaqueCommand {

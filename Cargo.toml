@@ -14,7 +14,7 @@ readme = "README.md"
 categories = ["cryptography", "hardware-support"]
 keywords = ["ecdsa", "ed25519", "hmac", "hsm", "yubikey"]
 edition = "2021"
-rust-version = "1.88"
+rust-version = "1.100"
 
 [dependencies]
 aes = { version = "0.9", features = ["zeroize"] }
@@ -110,3 +110,8 @@ rustdoc-args = ["--cfg", "docsrs"]
 name = "connector_http_server"
 required-features = ["http-server", "usb"]
 
+[patch.crates-io]
+# https://github.com/serde-rs/serde/pull/3167
+serde = { git = "https://github.com/baloo/serde.git", branch="baloo/push-wxrrtrskkwrt" }
+serde_core = { git = "https://github.com/baloo/serde.git", branch="baloo/push-wxrrtrskkwrt" }
+serde_derive = { git = "https://github.com/baloo/serde.git", branch="baloo/push-wxrrtrskkwrt" }
