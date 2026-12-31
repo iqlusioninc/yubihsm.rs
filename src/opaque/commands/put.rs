@@ -8,18 +8,25 @@ use crate::{
     response::Response,
 };
 use serde::{Deserialize, Serialize};
+use std::alloc::{Allocator, Global};
 
 /// Request parameters for `command::put_opaque`
 #[derive(Serialize, Deserialize, Debug)]
-pub(crate) struct PutOpaqueCommand {
+pub(crate) struct PutOpaqueCommand<A = Global>
+where
+    A: Allocator + Default,
+{
     /// Common parameters to all put object commands
     pub params: object::put::Params,
 
     /// Serialized object
-    pub data: Vec<u8>,
+    pub data: Vec<u8, A>,
 }
 
-impl Command for PutOpaqueCommand {
+impl<A> Command for PutOpaqueCommand<A>
+where
+    A: Allocator + Default,
+{
     type ResponseType = PutOpaqueResponse;
 }
 
