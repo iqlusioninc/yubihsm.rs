@@ -39,12 +39,12 @@ pub struct Server {
 impl Server {
     /// Create a new HTTP service which provides access to the YubiHSM2
     pub fn new(config: &HttpConfig, connector: Connector) -> Result<Server, Error> {
-        let server = http::Server::http(format!("{}:{}", &config.addr, config.port))
+        let server = http::Server::http(format!("{}:{}", config.addr, config.port))
             .map_err(|e| format_err!(AddrInvalid, "couldn't create HTTP server: {}", e))?;
 
         info!(
             "yubihsm::http-server[{}:{}]: listening for connections",
-            &config.addr, config.port
+            config.addr, config.port
         );
 
         Ok(Self {
@@ -95,7 +95,7 @@ impl Server {
     fn status(&self) -> Result<http::Response<io::Cursor<Vec<u8>>>, Error> {
         info!(
             "yubihsm::http-server[{}:{}]: GET /connector/status",
-            &self.addr, self.port
+            self.addr, self.port
         );
 
         let status = [
@@ -140,9 +140,9 @@ impl Server {
 
         info!(
             "yubihsm::http-server[{}:{}]: POST /connector/api - session:{} cmd:{:?} t:{}ms",
-            &self.addr,
+            self.addr,
             self.port,
-            &session,
+            session,
             command.command_type,
             started_at.elapsed().as_millis()
         );

@@ -92,7 +92,7 @@ where
     Kind: Clone + Debug + Display + Into<BoxError>,
 {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", &self.kind)?;
+        write!(f, "{}", self.kind)?;
 
         if let Some(ref source) = self.source {
             write!(f, ": {source}")?;

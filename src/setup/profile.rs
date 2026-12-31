@@ -102,7 +102,7 @@ impl Profile {
         }
 
         for wrap_key in &self.wrap_keys {
-            info!("installing wrap key: {}", &wrap_key.import_params.label);
+            info!("installing wrap key: {}", wrap_key.import_params.label);
             wrap_key.create(client)?;
         }
 
